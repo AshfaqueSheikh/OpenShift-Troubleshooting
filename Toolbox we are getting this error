@@ -1,0 +1,51 @@
+While running toolbox we are getting this error.
+
+[root@m2 ~]# toolbox
+WARN[0000] Using cgroups-v1 which is deprecated in favor of cgroups-v2 with Podman v5 and will be removed in a future version. Set environment variable `PODMAN_IGNORE_CGROUPSV1_WARNING` to hide this warning.
+Trying to pull registry.redhat.io/rhel9/support-tools:latest...
+Error: initializing source docker://registry.redhat.io/rhel9/support-tools:latest: pinging container registry registry.redhat.io: Get "https://registry.redhat.io/v2/": dial tcp: lookup registry.redhat.io on 10.1.36.30:53: server misbehaving
+Would you like to manually authenticate to registry: 'registry.redhat.io' and try again? [y/N] y
+WARN[0000] Using cgroups-v1 which is deprecated in favor of cgroups-v2 with Podman v5 and will be removed in a future version. Set environment variable `PODMAN_IGNORE_CGROUPSV1_WARNING` to hide this warning.
+Authenticating with existing credentials for registry.redhat.io
+Existing credentials are invalid, please enter valid username and password
+Username (|uhc-pool-d3d309f0-7db6-43cf-8d28-0e638f52df7d): uhc-pool-d3d309f0-7db6-43cf-8d28-0e638f52df7d
+Password:
+Error: authenticating creds for "registry.redhat.io": pinging container registry registry.redhat.io: Get "https://registry.redhat.io/v2/": dial tcp: lookup registry.redhat.io on 10.1.36.30:53: server misbehaving
+[root@m2 ~]#
+
+
+=================================================================================
+
+SOLUTION :::------
+Summery
+So the errorMsg is a bit compounded, w a warning and what looks like an issue w DNS resolution, but you're presented w a *Password* prompt for a manual authentication at registry.redhat.io. Pls see whether the KCS below helps here [1].
+
+ - m
+
+[1] https://access.redhat.com/solutions/7109762
+
+===========>> 
+
+OpenShift toolbox command deprecated, how to get sosreport without the toolbox?
+ Solution Verified - Updated March 6 2025 at 7:49 AM - English 
+Environment
+Red Hat OpenShift Container Platform
+Issue
+OpenShift toolbox command deprecated, how to get sosreport without the toolbox?
+Resolution
+The toolbox command is just a shortcut script of the following podman command. You can use the following command to run a toolbox equivalent container:
+
+
+##### Login to the node on which the command is not working 
+[root@DCNEO-MZU-PREPBN01 ~]# ssh core@m1.neo-mzuprep.cu.centralbank.co.in
+
+Raw
+# podman run -it --name toolbox-root --privileged --ipc=host --net=host --pid=host \
+  --authfile /var/lib/kubelet/config.json \
+  -e HOST=/host -e NAME=toolbox-root -e IMAGE=registry.redhat.io/rhel9/support-tools:latest \
+  -v /run:/run -v /var/log:/var/log -v /etc/machine-id:/etc/machine-id -v /etc/localtime:/etc/localtime -v /:/host \
+  registry.redhat.io/rhel9/support-tools:latest
+(pulling images)
+toolbox-root# sos report -e openshift -e openshift_ovn -e openvswitch -e podman -e crio \
+  -k crio.all=on -k crio.logs=on -k podman.all=on -k podman.logs=on --all-logs --plugin-timeout=600
+If nodes are healthy and oc debug node works, the most easy way to get sosreport from OpenShift cluster is sos collect, see How to create and gather sosreports in bulk for an OpenShift 4 cluster?.
