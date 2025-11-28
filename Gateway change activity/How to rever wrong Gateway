@@ -1,0 +1,10 @@
+    nmcli device
+    nmcli device show enc0
+    nmcli device show br-ex
+    nmcli mod br-ex ipv4.gateway 10.1.235.223
+    nmcli modify br-ex ipv4.gateway 10.1.235.223
+    nmcli dev modify br-ex ipv4.gateway 10.1.235.223
+    uname -r
+    route -n
+    ip r
+    systemctl restart kubelet.service
